@@ -58,14 +58,19 @@ async function handleFile(file) {
   const overlay = document.getElementById('loadingOverlay');
   plannerUploadInProgress = true;
   try {
-    fd.set('preview_commitment', '1');
-    const preview = await sendPlannerUpload(fd, 'Lendo planilha...');
-    overlay.classList.remove('visible');
-    uploadProgress.classList.remove('visible');
-    const committed = await chooseSprintCommitment(preview.commitment_options || []);
-    if (committed === null) return;
-
-    fd.delete('preview_commitment');
+    const choice = await openCommitmentDialog(document.getElementById('commitmentChoiceDialog'));
+    let committed = [];
+    if (choice === 'select') {
+      fd.set('preview_commitment', '1');
+      const preview = await sendPlannerUpload(fd, 'Lendo planilha...');
+      overlay.classList.remove('visible');
+      uploadProgress.classList.remove('visible');
+      committed = await chooseSprintCommitment(preview.commitment_options || []);
+      if (committed === null) return;
+      fd.delete('preview_commitment');
+    } else if (choice !== 'skip') {
+      return;
+    }
     if (committed.length) fd.set('committed_hus', committed.join(','));
     const body = await sendPlannerUpload(fd, 'Salvando dashboard...');
     currentReportId = body.report?.id || null;
@@ -118,30 +123,43 @@ function sendPlannerUpload(formData, status) {
   });
 }
 
-function chooseSprintCommitment(options) {
+function openCommitmentDialog(dialog) {
+  return new Promise(resolve => {
+    dialog.returnValue = '';
+    dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true });
+    dialog.showModal();
+  });
+}
+
+async function chooseSprintCommitment(options) {
   const dialog = document.getElementById('commitmentDialog');
   const list = document.getElementById('commitmentOptions');
   const total = document.getElementById('commitmentTotal');
   const save = document.getElementById('commitmentSave');
+  const selectAll = document.getElementById('commitmentSelectAll');
   list.innerHTML = options.map(hu => {
     const name = hu.name.replace(/\[\s*\d+\s*SP\s*\]/gi, '').trim();
     return `<label><input type="checkbox" value="${esc(hu.id)}"><span>${esc(name || hu.id)}</span><strong>${esc(hu.sp)} SP</strong></label>`;
   }).join('')
     || '<p>Nenhuma HU com Story Points foi encontrada.</p>';
   const checkboxes = Array.from(list.querySelectorAll('input'));
-  list.onchange = () => {
+  const updateSelection = () => {
+    const selectedCount = checkboxes.filter(box => box.checked).length;
     const sp = options.reduce((sum, hu, index) => sum + (checkboxes[index].checked ? hu.sp : 0), 0);
+    selectAll.checked = selectedCount > 0 && selectedCount === checkboxes.length;
+    selectAll.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
     total.textContent = `${sp} SP selecionados`;
-    save.textContent = checkboxes.some(box => box.checked) ? 'Salvar dashboard' : 'Salvar sem compromisso';
+    save.textContent = selectedCount ? 'Salvar dashboard' : 'Salvar sem compromisso';
   };
-  list.onchange();
-  return new Promise(resolve => {
-    dialog.returnValue = '';
-    dialog.addEventListener('close', () => {
-      resolve(dialog.returnValue === 'save' ? checkboxes.filter(box => box.checked).map(box => box.value) : null);
-    }, { once: true });
-    dialog.showModal();
-  });
+  selectAll.closest('label').hidden = !checkboxes.length;
+  selectAll.onchange = () => {
+    checkboxes.forEach(box => { box.checked = selectAll.checked; });
+    updateSelection();
+  };
+  list.onchange = updateSelection;
+  updateSelection();
+  const result = await openCommitmentDialog(dialog);
+  return result === 'save' ? checkboxes.filter(box => box.checked).map(box => box.value) : null;
 }
 
 function showUploadError(msg) {

@@ -9,7 +9,7 @@
   <script>
     window.Plotly || document.write('<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"><\/script>');
   </script>
-  <link rel="stylesheet" href="/static/css/app.css?v=sprint-commitment-20261125">
+  <link rel="stylesheet" href="/static/css/app.css?v=sprint-commitment-20261214">
 </head>
 
 <body class="public-mode">
@@ -250,10 +250,22 @@
             <div class="prog-text" id="progText">Enviando…</div>
           </div>
           <div class="upload-error" id="uploadError"></div>
+          <dialog class="commitment-dialog" id="commitmentChoiceDialog" aria-labelledby="commitmentChoiceTitle">
+            <form method="dialog">
+              <h2 id="commitmentChoiceTitle">Quer informar as HUs comprometidas?</h2>
+              <p>Use as HUs do planejamento para acompanhar os Story Points comprometidos desta sprint.</p>
+              <div class="commitment-actions">
+                <button type="submit" class="btn-small" value="cancel" autofocus>Cancelar</button>
+                <button type="submit" class="btn-small" value="skip">Salvar sem compromisso</button>
+                <button type="submit" class="auth-submit" value="select">Selecionar HUs</button>
+              </div>
+            </form>
+          </dialog>
           <dialog class="commitment-dialog" id="commitmentDialog" aria-labelledby="commitmentTitle">
             <form method="dialog">
               <h2 id="commitmentTitle">HUs comprometidas na sprint</h2>
               <p>Selecione as HUs assumidas no planejamento. As tarefas das outras HUs continuam no dashboard.</p>
+              <label class="commitment-select-all"><input type="checkbox" id="commitmentSelectAll"> Marcar todas</label>
               <div class="commitment-options" id="commitmentOptions"></div>
               <div class="commitment-actions">
                 <output id="commitmentTotal" aria-live="polite"></output>
@@ -782,7 +794,7 @@
 <script src="/static/js/reports.js?v=team-dashboard-navigation-20260909"></script>  <!-- 6. biblioteca de relatórios -->
 <script src="/static/js/admin.js?v=team-management-20260909"></script>    <!-- 7. painel admin -->
 <script src="/static/js/teams.js?v=team-management-20260909"></script>     <!-- 8. equipes e sprints -->
-<script src="/static/js/upload.js?v=sprint-commitment-20261125"></script>   <!-- 9. upload de arquivo -->
+<script src="/static/js/upload.js?v=sprint-commitment-20261214"></script>   <!-- 9. upload de arquivo -->
 <script src="/static/js/consolidated.js?v=sprint-commitment-20261125"></script><!-- 9. montador de relatorio -->
 <script src="/static/js/comparative.js?v=sprint-commitment-20261125"></script><!-- 10. comparativo mensal -->
 <script src="/static/js/charts.js?v=sprint-commitment-20261125"></script>   <!-- 10. renderização de gráficos -->
