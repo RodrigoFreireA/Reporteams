@@ -2072,6 +2072,19 @@ body.public-mode .topbar,body.public-mode .layout{display:none!important}
 }
 .commitment-dialog::backdrop { background: rgb(0 0 0 / .55); }
 .commitment-dialog h2 { margin: 0; color: var(--text-head); font-size: 1.15rem; }
+#commitmentChoiceDialog { overflow: visible; }
+.commitment-choice-heading { position: relative; display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
+.commitment-choice-heading .kpi-info { position: static; }
+.commitment-choice-heading .kpi-tooltip {
+  inset: calc(100% + 8px) 0 auto auto;
+  width: 330px;
+  max-width: 100%;
+}
+.commitment-choice-heading .kpi-tooltip::before {
+  inset: -6px 4px auto auto;
+  border-top: 1px solid rgba(255,255,255,.16);
+  border-bottom: 0;
+}
 .commitment-dialog p { margin: .5rem 0 1rem; color: var(--muted); font-size: .82rem; }
 .commitment-select-all:not([hidden]) { display: flex; align-items: center; gap: .65rem; padding: .5rem .35rem; cursor: pointer; }
 .commitment-options { max-height: 50vh; overflow-y: auto; border-block: 1px solid var(--border); }

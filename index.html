@@ -9,7 +9,7 @@
   <script>
     window.Plotly || document.write('<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"><\/script>');
   </script>
-  <link rel="stylesheet" href="/static/css/app.css?v=sidebar-team-scroll-20261214">
+  <link rel="stylesheet" href="/static/css/app.css?v=commitment-help-20261214">
 </head>
 
 <body class="public-mode">
@@ -252,7 +252,16 @@
           <div class="upload-error" id="uploadError"></div>
           <dialog class="commitment-dialog" id="commitmentChoiceDialog" aria-labelledby="commitmentChoiceTitle">
             <form method="dialog">
-              <h2 id="commitmentChoiceTitle">Quer informar as HUs comprometidas?</h2>
+              <div class="commitment-choice-heading">
+                <h2 id="commitmentChoiceTitle">Quer informar as HUs comprometidas?</h2>
+                <span class="kpi-info">
+                  <button type="button" class="kpi-info-trigger" aria-label="Por que informar as HUs comprometidas?" aria-describedby="commitmentChoiceHelp">?</button>
+                  <span class="kpi-tooltip" id="commitmentChoiceHelp" role="tooltip">
+                    <span>Selecione as HUs assumidas no planejamento para que os gráficos de burn da sprint acompanhem esse compromisso. As demais tarefas continuam disponíveis no painel.</span>
+                    <span>Se a sprint não tiver um compromisso definido, salve sem compromisso para acompanhar o escopo do board.</span>
+                  </span>
+                </span>
+              </div>
               <p>Use as HUs do planejamento para acompanhar os Story Points comprometidos desta sprint.</p>
               <div class="commitment-actions">
                 <button type="submit" class="btn-small" value="cancel" autofocus>Cancelar</button>
