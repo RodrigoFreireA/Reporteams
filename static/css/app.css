@@ -2085,6 +2085,19 @@ body.public-mode .topbar,body.public-mode .layout{display:none!important}
   border-top: 1px solid rgba(255,255,255,.16);
   border-bottom: 0;
 }
+@media (min-width: 1100px) {
+  .commitment-choice-heading .kpi-info { position: relative; }
+  .commitment-choice-heading .kpi-tooltip {
+    inset: 0 auto auto calc(100% + 12px);
+    width: min(330px, calc((100vw - 650px) / 2 - .5rem));
+    max-width: none;
+  }
+  .commitment-choice-heading .kpi-tooltip::before {
+    inset: 4px auto auto -6px;
+    border-top: 0;
+    border-bottom: 1px solid rgba(255,255,255,.16);
+  }
+}
 .commitment-dialog p { margin: .5rem 0 1rem; color: var(--muted); font-size: .82rem; }
 .commitment-select-all:not([hidden]) { display: flex; align-items: center; gap: .65rem; padding: .5rem .35rem; cursor: pointer; }
 .commitment-options { max-height: 50vh; overflow-y: auto; border-block: 1px solid var(--border); }
