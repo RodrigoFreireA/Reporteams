@@ -2050,6 +2050,16 @@ body.public-mode .topbar,body.public-mode .layout{display:none!important}
 .rules-checklist-v2{padding:1.4rem 1.5rem;border:1px solid color-mix(in srgb,var(--accent-ll) 30%,var(--border));border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--card)),var(--card))}.rules-checklist-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}.rules-checklist-v2 h2{margin:.45rem 0 .35rem;color:var(--text-head);font-size:1.25rem}.rules-checklist-v2 p{color:var(--muted);font-size:.74rem;line-height:1.5}.rules-checklist-v2 p code{color:var(--accent-ll);font:700 .68rem ui-monospace,monospace}.rules-checklist-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--accent-ll);color:#fff;font-size:1.25rem;font-weight:900}.check-grid-v2{grid-template-columns:repeat(2,1fr);gap:.5rem;margin-top:1.15rem}.check-grid-v2 span{padding:.7rem .8rem;border:1px solid color-mix(in srgb,var(--accent-ll) 14%,var(--border));border-radius:7px;background:color-mix(in srgb,var(--bg) 38%,transparent);color:var(--text);font-size:.7rem}
 @media(max-width:850px){.rules-hero-card{grid-template-columns:1fr}.rules-hero-status{max-width:420px}.rules-quick-grid{grid-template-columns:repeat(2,1fr)}.export-step-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.rules-page-brand{display:none}.rules-shell-v2{padding:1.5rem 0 3rem}.rules-hero-card{padding:1.35rem}.rules-hero-copy h1{font-size:2.45rem}.rules-quick-grid,.rules-two-columns,.rules-example-grid,.rules-sp-table,.rules-tag-groups,.check-grid-v2{grid-template-columns:1fr}.rules-detail-card{padding:1.1rem}.export-step-grid{grid-template-columns:1fr}.rules-flow-track{align-items:stretch;flex-direction:column}.rules-flow-track i{text-align:center;transform:rotate(90deg)}.rules-checklist-head{flex-direction:column}.rules-checklist-mark{display:none}}
+.sidebar-team-reports {
+  --sidebar-dashboard-row-height: 1.85rem;
+  max-block-size: calc(5 * var(--sidebar-dashboard-row-height));
+  margin-block-end: .45rem;
+  padding-block-end: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.sidebar-team-reports .sidebar-dashboard-item { block-size: var(--sidebar-dashboard-row-height); }
+
 .commitment-dialog {
   width: min(650px, calc(100% - 2rem));
   max-height: calc(100% - 2rem);

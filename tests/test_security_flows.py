@@ -212,6 +212,9 @@ class SecurityFlowTests(unittest.TestCase):
         self.assertEqual(data["kpis"]["done"], 3)
         self.assertEqual(data["scope_quality_metrics"]["committed_sp"], 11)
         self.assertEqual(data["scope_quality_metrics"]["delivered_sp"], 3)
+        for chart, expected_scope in (("burndown", 2), ("burndown_hu", 3)):
+            with self.subTest(chart=chart):
+                self.assertEqual(max(row[4] for row in data[chart]["rows"]), expected_scope)
         remaining = {row[0]: row[2] for row in data["burndown_sp"]["rows"]}
         self.assertEqual(remaining["2026-05-05"], 11)
         self.assertEqual(remaining["2026-05-06"], 8)
@@ -220,6 +223,9 @@ class SecurityFlowTests(unittest.TestCase):
             self.assertEqual(json.loads(saved.payload_json)["meta"]["committed_hus"], ["HU001", "HU003"])
 
         skipped = upload().json["data"]
+        for chart, expected_scope in (("burndown", 3), ("burndown_hu", 4)):
+            with self.subTest(chart=chart):
+                self.assertEqual(max(row[4] for row in skipped[chart]["rows"]), expected_scope)
         self.assertIsNone(skipped["scope_quality_metrics"]["committed_sp"])
         self.assertIsNone(skipped["scope_quality_metrics"]["delivered_sp"])
         self.assertEqual(skipped["kpis"]["storypoints"], 16)

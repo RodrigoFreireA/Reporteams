@@ -6012,8 +6012,13 @@ def compute_json(input_path, ignore_labels=None, planner_format="legacy", *, com
         df_scope, sprint_start, sprint_end=sprint_end
     )
 
-    burndown_rows = _precompute_burndown(df_scope, sprint_start, sprint_end, export_date)
-    burndown_hu_rows = _precompute_burndown_hu(df_scope, sprint_start, sprint_end, export_date, hu_scope_events)
+    df_burn = df_scope
+    burn_hu_events = hu_scope_events
+    if committed_hus is not None:
+        df_burn = df_scope[df_scope["hu"].isin(committed_hus)]
+        burn_hu_events = {hu: event for hu, event in hu_scope_events.items() if hu in committed_hus}
+    burndown_rows = _precompute_burndown(df_burn, sprint_start, sprint_end, export_date)
+    burndown_hu_rows = _precompute_burndown_hu(df_burn, sprint_start, sprint_end, export_date, burn_hu_events)
     if committed_hus is not None:
         burndown_sp_rows = _precompute_burndown_sp(
             committed_tasks, sprint_start, sprint_end, export_date, committed_weights,
@@ -6032,9 +6037,9 @@ def compute_json(input_path, ignore_labels=None, planner_format="legacy", *, com
     task_scope_events = _serialize_task_scope_events_from_burndown(burndown_rows)
     hu_scope_weights = {
         str(hu).upper(): int(len(grp))
-        for hu, grp in df_scope[df_scope["hu"] != ""].groupby("hu")
+        for hu, grp in df_burn[df_burn["hu"] != ""].groupby("hu")
     }
-    serialized_scope_events = _serialize_scope_events(hu_scope_events, hu_scope_weights)
+    serialized_scope_events = _serialize_scope_events(burn_hu_events, hu_scope_weights)
     bd_start = disp_days[0].date() if disp_days else date.today()
 
     # Garante tipos JSON-serializaveis em kpis
