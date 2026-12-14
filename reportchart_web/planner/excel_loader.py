@@ -148,13 +148,19 @@ def load_base(path, planner_format="legacy"):
         if resolve_references and _looks_like_legacy(dataframe):
             workbook.close()
             return _load_legacy_tagged(path)
-        # In this Teams export, the two headers differ only in capitalization.
-        # Preserve the due date and map the actual completion before case folding.
+        # Resolve the Teams date headers before the shared case-insensitive mapping.
         columns = set(dataframe.columns)
-        if {"Data de conclusão", "Data de Conclusão"}.issubset(columns) and not (
-            {"concluído em", "date completed"} & {column.lower() for column in columns}
+        completion_headers = {"concluído em", "date completed"}
+        if "Data de Conclusão" in columns and not completion_headers.intersection(
+            column.lower() for column in columns
         ):
-            dataframe = dataframe.rename(columns={"Data de Conclusão": "Concluído em"})
+            if "Data de conclusão" in columns:
+                dataframe = dataframe.rename(columns={"Data de Conclusão": "Concluído em"})
+            elif "Prazo final" in columns:
+                dataframe = dataframe.rename(columns={
+                    "Prazo final": "Due date",
+                    "Data de Conclusão": "Concluído em",
+                })
         if resolve_references:
             dataframe = _resolve_references(dataframe, workbook)
         plan_name, export_date = _teams_plan_meta(workbook)

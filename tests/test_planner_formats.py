@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from itertools import product
 
 from openpyxl import Workbook
 
@@ -148,15 +149,20 @@ class PlannerFormatTests(unittest.TestCase):
         self.assertEqual(data["burndown_sp"]["total_sp"], 3)
 
     def test_teams_export_distinguishes_due_date_from_completion_date(self):
-        for sheet_name in ("Dados Consolidados", "Tarefas"):
-            with self.subTest(sheet=sheet_name):
+        for sheet_name, due_header in product(
+            ("Dados Consolidados", "Tarefas"), ("Data de conclusão", "Prazo final")
+        ):
+            with self.subTest(sheet=sheet_name, due_header=due_header):
                 wb = self._new_format_workbook()
                 tasks = wb["Dados Consolidados"]
                 tasks.title = sheet_name
+                tasks["J1"] = due_header
                 tasks["N1"] = "Data de Conclusão"
+                tasks["T1"] = "Data de término"
                 tasks["J2"] = "2026-05-08"
                 tasks["K2"] = "2026-05-03"
                 tasks["N2"] = "2026-05-14"
+                tasks["T2"] = "2026-05-12"
                 path = self._save_workbook(wb)
                 try:
                     data = compute_json(path, planner_format="teams_new")
@@ -167,6 +173,10 @@ class PlannerFormatTests(unittest.TestCase):
                 self.assertEqual(data["kpis"]["ct_task"], 11)
                 self.assertEqual(data["kpis"]["lt_task"], 13)
                 self.assertEqual(data["flow_metrics"]["throughput_total"], 1)
+                self.assertEqual(sum(data["hist_31"]), 1)
+                self.assertEqual(data["hist_31"][10], 1)
+                self.assertEqual(data["task_rows"][0]["date_due"], "2026-05-08")
+                self.assertEqual(data["task_rows"][0]["date_done"], "2026-05-14")
                 by_date = {row[0]: row for row in data["burndown"]["rows"]}
                 self.assertEqual(by_date["2026-05-13"][3], 2)
                 self.assertEqual(by_date["2026-05-14"][3], 1)
